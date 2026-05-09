@@ -7,19 +7,36 @@ import com.media.downloader.feature.pasteurl.domain.model.RecentUrl
 import com.media.downloader.feature.pasteurl.domain.model.SavedDownloadArtifact
 
 data class PasteUrlUiState(
-    val urlInput: String = "",
-    val validationMessage: String? = null,
-    val statusMessage: String? = null,
-    val isInspecting: Boolean = false,
-    val isDownloading: Boolean = false,
-    val canInspect: Boolean = false,
-    val inspection: DownloadInspection? = null,
-    val selectedFormatId: String? = null,
-    val downloadProgress: Float = 0f,
-    val downloadProgressLabel: String = "Waiting for download",
-    val recentUrls: List<RecentUrl> = emptyList(),
-    val savedArtifact: SavedDownloadArtifact? = null,
+    val urlInput: String,
+    val validationMessage: String?,
+    val statusMessage: String?,
+    val isInspecting: Boolean,
+    val isDownloading: Boolean,
+    val canInspect: Boolean,
+    val inspection: DownloadInspection?,
+    val selectedFormatId: String?,
+    val downloadProgress: Float,
+    val downloadProgressLabel: String,
+    val recentUrls: List<RecentUrl>,
+    val savedArtifact: SavedDownloadArtifact?,
 ) {
+    companion object {
+        val DEFAULT = PasteUrlUiState(
+            urlInput = "",
+            validationMessage = null,
+            statusMessage = null,
+            isInspecting = false,
+            isDownloading = false,
+            canInspect = false,
+            inspection = null,
+            selectedFormatId = null,
+            downloadProgress = 0f,
+            downloadProgressLabel = "Waiting for download",
+            recentUrls = emptyList(),
+            savedArtifact = null,
+        )
+    }
+
     val selectedFormat: DownloadableFormat?
         get() = inspection?.formats?.firstOrNull { it.id == selectedFormatId }
 
@@ -37,15 +54,10 @@ data class PasteUrlUiState(
 }
 
 sealed interface PasteUrlAction {
-    data class UrlChanged(val value: String) : PasteUrlAction
-
     data object InspectClicked : PasteUrlAction
-
-    data class RecentUrlClicked(val value: String) : PasteUrlAction
-
-    data class FormatSelected(val formatId: String) : PasteUrlAction
-
     data object DownloadClicked : PasteUrlAction
-
     data object StatusDismissed : PasteUrlAction
+    data class UrlChanged(val value: String) : PasteUrlAction
+    data class RecentUrlClicked(val value: String) : PasteUrlAction
+    data class FormatSelected(val formatId: String) : PasteUrlAction
 }

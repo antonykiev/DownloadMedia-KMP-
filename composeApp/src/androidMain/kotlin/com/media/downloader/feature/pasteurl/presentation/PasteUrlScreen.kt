@@ -3,6 +3,7 @@ package com.media.downloader.feature.pasteurl.presentation
 import android.graphics.BitmapFactory
 import android.text.format.DateUtils
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -64,6 +65,7 @@ import com.media.downloader.feature.pasteurl.domain.model.RecentUrl
 import com.media.downloader.feature.pasteurl.domain.model.SavedDownloadArtifact
 import com.media.downloader.feature.pasteurl.domain.model.VideoPreview
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.net.URL
 
 @Composable
@@ -705,7 +707,7 @@ private fun RemoteThumbnail(
     modifier: Modifier = Modifier,
 ) {
     val thumbnailBitmap by produceState<ImageBitmap?>(initialValue = null, key1 = url) {
-        value = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        value = withContext(Dispatchers.IO) {
             runCatching {
                 URL(url).openStream().use { input ->
                     BitmapFactory.decodeStream(input)?.asImageBitmap()
@@ -720,7 +722,7 @@ private fun RemoteThumbnail(
         color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
         if (thumbnailBitmap != null) {
-            androidx.compose.foundation.Image(
+            Image(
                 bitmap = thumbnailBitmap!!,
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
@@ -745,7 +747,7 @@ private fun RemoteThumbnail(
 private fun PasteUrlScreenPreview() {
     MediaDownloaderTheme {
         PasteUrlScreen(
-            state = PasteUrlUiState(
+            state = PasteUrlUiState.DEFAULT.copy(
                 urlInput = "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
                 canInspect = true,
                 inspection = DownloadInspection(

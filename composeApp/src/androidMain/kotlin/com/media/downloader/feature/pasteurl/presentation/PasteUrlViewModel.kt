@@ -50,7 +50,7 @@ class PasteUrlViewModel(
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = PasteUrlUiState(),
+        initialValue = PasteUrlUiState.DEFAULT,
     )
 
     fun onAction(action: PasteUrlAction) {
