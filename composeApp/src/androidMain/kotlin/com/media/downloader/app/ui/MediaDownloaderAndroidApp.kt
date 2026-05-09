@@ -1,9 +1,23 @@
 package com.media.downloader.app.ui
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Modifier
+import com.media.downloader.feature.history.presentation.DownloadHistoryRoute
+import com.media.downloader.feature.history.presentation.DownloadHistoryViewModel
+import com.media.downloader.feature.history.presentation.DownloadedMediaPlaybackController
 import com.media.downloader.feature.pasteurl.presentation.PasteUrlRoute
 import com.media.downloader.feature.pasteurl.presentation.PasteUrlViewModel
 
@@ -36,9 +50,70 @@ fun MediaDownloaderTheme(content: @Composable () -> Unit) {
     }
 }
 
+private enum class AppDestination {
+    Download,
+    History,
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MediaDownloaderAndroidApp(viewModel: PasteUrlViewModel) {
+fun MediaDownloaderAndroidApp(
+    pasteUrlViewModel: PasteUrlViewModel,
+    downloadHistoryViewModel: DownloadHistoryViewModel,
+    playbackController: DownloadedMediaPlaybackController,
+) {
+    var destination by rememberSaveable { mutableStateOf(AppDestination.Download) }
+
     MediaDownloaderTheme {
-        PasteUrlRoute(viewModel = viewModel)
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = if (destination == AppDestination.Download) {
+                                "Media Downloader"
+                            } else {
+                                "History"
+                            },
+                        )
+                    },
+                    navigationIcon = {
+                        if (destination == AppDestination.History) {
+                            TextButton(
+                                onClick = { destination = AppDestination.Download },
+                            ) {
+                                Text("Back")
+                            }
+                        }
+                    },
+                    actions = {
+                        if (destination == AppDestination.Download) {
+                            TextButton(
+                                onClick = { destination = AppDestination.History },
+                            ) {
+                                Text("History")
+                            }
+                        }
+                    },
+                )
+            },
+        ) { innerPadding ->
+            when (destination) {
+                AppDestination.Download -> {
+                    PasteUrlRoute(
+                        viewModel = pasteUrlViewModel,
+                        modifier = Modifier.padding(innerPadding),
+                    )
+                }
+
+                AppDestination.History -> {
+                    DownloadHistoryRoute(
+                        viewModel = downloadHistoryViewModel,
+                        playbackController = playbackController,
+                        modifier = Modifier.padding(innerPadding),
+                    )
+                }
+            }
+        }
     }
 }

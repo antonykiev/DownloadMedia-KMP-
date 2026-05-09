@@ -51,6 +51,8 @@ kotlin {
             implementation(libs.androidx.lifecycle.viewmodel.ktx)
             implementation(libs.androidx.room.runtime)
             implementation(libs.androidx.room.ktx)
+            implementation(libs.media3.exoplayer)
+            implementation(libs.media3.ui)
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)

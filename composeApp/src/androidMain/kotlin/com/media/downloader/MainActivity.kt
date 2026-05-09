@@ -11,6 +11,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.media.downloader.app.di.AndroidAppGraph
 import com.media.downloader.app.ui.MediaDownloaderAndroidApp
+import com.media.downloader.feature.history.presentation.DownloadHistoryViewModel
 import com.media.downloader.feature.pasteurl.presentation.PasteUrlViewModel
 import dev.zacsweers.metro.createGraphFactory
 
@@ -25,13 +26,28 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private val downloadHistoryViewModel: DownloadHistoryViewModel by viewModels {
+        MetroViewModelFactory(DownloadHistoryViewModel::class.java) {
+            appGraph.downloadHistoryViewModel
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
         setContent {
-            MediaDownloaderAndroidApp(viewModel = pasteUrlViewModel)
+            MediaDownloaderAndroidApp(
+                pasteUrlViewModel = pasteUrlViewModel,
+                downloadHistoryViewModel = downloadHistoryViewModel,
+                playbackController = appGraph.downloadedMediaPlaybackController,
+            )
         }
+    }
+
+    override fun onDestroy() {
+        appGraph.downloadedMediaPlaybackController.release()
+        super.onDestroy()
     }
 }
 

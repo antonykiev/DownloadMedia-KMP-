@@ -69,9 +69,13 @@ import kotlinx.coroutines.withContext
 import java.net.URL
 
 @Composable
-fun PasteUrlRoute(viewModel: PasteUrlViewModel) {
+fun PasteUrlRoute(
+    viewModel: PasteUrlViewModel,
+    modifier: Modifier = Modifier,
+) {
     val state by viewModel.state.collectAsState()
     PasteUrlScreen(
+        modifier = modifier,
         state = state,
         onAction = viewModel::onAction,
     )
@@ -80,6 +84,7 @@ fun PasteUrlRoute(viewModel: PasteUrlViewModel) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PasteUrlScreen(
+    modifier: Modifier = Modifier,
     state: PasteUrlUiState,
     onAction: (PasteUrlAction) -> Unit,
 ) {
@@ -100,7 +105,7 @@ fun PasteUrlScreen(
         containerColor = Color.Transparent,
     ) { innerPadding ->
         Box(
-            modifier = Modifier
+            modifier = modifier
                 .fillMaxSize()
                 .background(
                     brush = Brush.verticalGradient(
