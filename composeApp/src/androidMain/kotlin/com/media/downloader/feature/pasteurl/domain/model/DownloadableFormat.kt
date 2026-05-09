@@ -14,4 +14,6 @@ data class DownloadableFormat(
     val estimatedSizeLabel: String,
     val recommended: Boolean,
     val fileExtension: String,
+    val mimeType: String,
+    val downloadUrl: String,
 )

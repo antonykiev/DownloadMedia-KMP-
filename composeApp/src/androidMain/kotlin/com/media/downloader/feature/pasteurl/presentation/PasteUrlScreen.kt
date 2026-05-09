@@ -401,7 +401,7 @@ private fun FormatChooser(
                 fontWeight = FontWeight.Medium,
             )
             Text(
-                text = "Inspect the staged options below, then save the prepared package to device.",
+                text = "Inspect the available streams below, then download the selected media to device.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -586,7 +586,7 @@ private fun ProgressCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = if (isDownloading) "Saving locally in progress" else "The latest prepared package is ready",
+                text = if (isDownloading) "Downloading media to local storage" else "The latest downloaded file is ready",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -774,6 +774,8 @@ private fun PasteUrlScreenPreview() {
                             estimatedSizeLabel = "~160 MB",
                             recommended = true,
                             fileExtension = "mp4",
+                            mimeType = "video/mp4",
+                            downloadUrl = "https://example.com/video.mp4",
                         ),
                         DownloadableFormat(
                             id = "audio-320-mp3",
@@ -784,12 +786,14 @@ private fun PasteUrlScreenPreview() {
                             estimatedSizeLabel = "~11 MB",
                             recommended = false,
                             fileExtension = "mp3",
+                            mimeType = "audio/mpeg",
+                            downloadUrl = "https://example.com/audio.mp3",
                         ),
                     ),
                 ),
                 selectedFormatId = "video-1080-mp4",
                 downloadProgress = 0.72f,
-                downloadProgressLabel = "Writing local download package",
+                downloadProgressLabel = "Downloading video 72.0 MB / 100.0 MB",
                 recentUrls = listOf(
                     RecentUrl(
                         id = 1,
@@ -803,8 +807,8 @@ private fun PasteUrlScreenPreview() {
                     ),
                 ),
                 savedArtifact = SavedDownloadArtifact(
-                    fileName = "never-gonna-give-you-up-video-1080p.json",
-                    absolutePath = "/storage/emulated/0/Android/data/com.media.downloader/files/Download/never-gonna-give-you-up-video-1080p.json",
+                    fileName = "never-gonna-give-you-up-video-1080p.mp4",
+                    absolutePath = "/storage/emulated/0/Android/data/com.media.downloader/files/Download/never-gonna-give-you-up-video-1080p.mp4",
                     thumbnailPath = "/storage/emulated/0/Android/data/com.media.downloader/files/Download/never-gonna-give-you-up-video-1080p.jpg",
                     savedAtEpochMillis = System.currentTimeMillis(),
                 ),

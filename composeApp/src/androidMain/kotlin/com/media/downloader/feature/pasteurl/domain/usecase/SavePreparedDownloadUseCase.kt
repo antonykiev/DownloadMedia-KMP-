@@ -18,6 +18,7 @@ class SavePreparedDownloadUseCase(
         preview: VideoPreview,
         format: DownloadableFormat,
         sourceUrl: String,
+        onProgress: suspend (progress: Float, label: String) -> Unit,
     ): SavedDownloadArtifact {
         val outputDir = application.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
             ?: File(application.filesDir, "downloads")
@@ -26,6 +27,7 @@ class SavePreparedDownloadUseCase(
             format = format,
             outputDir = outputDir,
             sourceUrl = sourceUrl,
+            onProgress = onProgress,
         )
     }
 }
