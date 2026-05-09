@@ -75,6 +75,6 @@ class AndroidNewPipeDownloader : Downloader() {
         private const val CONNECT_TIMEOUT_MS = 15_000
         private const val READ_TIMEOUT_MS = 20_000
         private const val USER_AGENT =
-            "Mozilla/5.0 (Linux; Android 14; MediaDownloader) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36"
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0"
     }
 }
