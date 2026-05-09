@@ -53,6 +53,7 @@ kotlin {
             implementation(libs.androidx.room.ktx)
             implementation(libs.media3.exoplayer)
             implementation(libs.media3.ui)
+            implementation(libs.newpipe.extractor)
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)

@@ -38,9 +38,10 @@ class YouTubeUrlValidator {
             return UrlValidationResult.Invalid("Use a YouTube or youtu.be link here.")
         }
 
-        val normalizedUrl = uri.normalize().toString()
         val videoId = extractVideoId(uri, host)
             ?: return UrlValidationResult.Invalid("The URL is missing a valid YouTube video id.")
+
+        val normalizedUrl = canonicalWatchUrl(videoId)
 
         return UrlValidationResult.Valid(
             normalizedUrl = normalizedUrl,
@@ -76,5 +77,9 @@ class YouTubeUrlValidator {
 
     private fun looksLikeVideoId(value: String?): Boolean {
         return value != null && value.length >= 6
+    }
+
+    private fun canonicalWatchUrl(videoId: String): String {
+        return "https://www.youtube.com/watch?v=$videoId"
     }
 }

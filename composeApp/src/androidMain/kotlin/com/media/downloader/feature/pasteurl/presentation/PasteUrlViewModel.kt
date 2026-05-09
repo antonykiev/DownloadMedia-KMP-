@@ -155,13 +155,14 @@ class PasteUrlViewModel(
                                     selectedFormatId = inspection.formats.firstOrNull { format ->
                                         format.recommended
                                     }?.id ?: inspection.formats.firstOrNull()?.id,
-                                    statusMessage = "Preview ready. Pick a format and save the package to device.",
+                                    statusMessage = "Preview ready. Pick a format and download the media to device.",
                                     downloadProgress = 0f,
                                     downloadProgressLabel = "Formats inspected",
                                 )
                             }
                         }
                         .onFailure {
+                            Log.e("PasteUrlViewModel", "Failed to inspect URL ${it.message}")
                             draft.update {
                                 it.copy(
                                     isInspecting = false,
@@ -189,22 +190,22 @@ class PasteUrlViewModel(
                     statusMessage = null,
                     savedArtifact = null,
                     downloadProgress = 0.04f,
-                    downloadProgressLabel = "Preparing ${selectedFormat.containerLabel} package",
+                    downloadProgressLabel = "Preparing ${selectedFormat.containerLabel} download",
                 )
             }
-            simulateProgress(
-                labels = listOf(
-                    "Fetching preview assets",
-                    "Preparing ${selectedFormat.qualityLabel} ${selectedFormat.type.name.lowercase()} profile",
-                    "Writing local download package",
-                    "Finalizing saved files",
-                ),
-            )
             runCatching {
                 savePreparedDownload(
                     preview = inspection.preview,
                     format = selectedFormat,
                     sourceUrl = inspection.sourceUrl,
+                    onProgress = { progress, label ->
+                        draft.update {
+                            it.copy(
+                                downloadProgress = progress,
+                                downloadProgressLabel = label,
+                            )
+                        }
+                    },
                 )
             }.onSuccess { savedArtifact ->
                 draft.update {
@@ -213,7 +214,7 @@ class PasteUrlViewModel(
                         downloadProgress = 1f,
                         downloadProgressLabel = "Saved to device",
                         savedArtifact = savedArtifact,
-                        statusMessage = "Saved locally. The final media transport engine can plug into this same flow next.",
+                        statusMessage = "Downloaded successfully and saved to device.",
                     )
                 }
             }.onFailure {
@@ -221,22 +222,9 @@ class PasteUrlViewModel(
                     it.copy(
                         isDownloading = false,
                         downloadProgressLabel = "Save failed",
-                        statusMessage = "The app could not save the prepared download package.",
+                        statusMessage = "The app could not download the selected media file.",
                     )
                 }
-            }
-        }
-    }
-
-    private suspend fun simulateProgress(labels: List<String>) {
-        val progressPoints = listOf(0.16f, 0.38f, 0.71f, 0.92f)
-        labels.zip(progressPoints).forEach { (label, progress) ->
-            delay(220)
-            draft.update {
-                it.copy(
-                    downloadProgress = progress,
-                    downloadProgressLabel = label,
-                )
             }
         }
     }

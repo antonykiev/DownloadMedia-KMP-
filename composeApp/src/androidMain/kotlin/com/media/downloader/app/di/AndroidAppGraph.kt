@@ -33,7 +33,7 @@ interface AndroidAppGraph {
             MediaDownloaderDatabase::class.java,
             "media-downloader.db",
         )
-            .fallbackToDestructiveMigration()
+            .fallbackToDestructiveMigration(true)
             .build()
 
     @Provides
