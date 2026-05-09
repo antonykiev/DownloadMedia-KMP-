@@ -74,7 +74,11 @@ class YouTubeInspectionService(
         )
         val mediaFile = uniqueFile(outputDir, "$baseName.${format.fileExtension}")
         val tempFile = File(mediaFile.absolutePath + ".part")
-        val thumbnailFile = downloadThumbnailIfPossible(preview.thumbnailUrl, outputDir, baseName)
+        val thumbnailFile = downloadThumbnailIfPossible(
+            thumbnailUrl = preview.thumbnailUrl,
+            outputDir = outputDir,
+            baseName = mediaFile.nameWithoutExtension,
+        )
 
         onProgress(0.06f, "Connecting to media stream")
         downloadToFile(

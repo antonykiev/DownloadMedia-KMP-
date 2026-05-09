@@ -7,7 +7,7 @@ import com.media.downloader.feature.history.data.local.DownloadedMediaEntity
 
 @Database(
     entities = [RecentUrlEntity::class, DownloadedMediaEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class MediaDownloaderDatabase : RoomDatabase() {
