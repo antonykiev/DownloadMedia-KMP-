@@ -9,6 +9,7 @@ data class DownloadedMediaItem(
     val mimeType: String,
     val formatType: DownloadFormatType,
     val durationMs: Long,
+    val lastPositionMs: Long = 0L,
     val savedAtEpochMillis: Long,
 ) {
     val isVideo: Boolean

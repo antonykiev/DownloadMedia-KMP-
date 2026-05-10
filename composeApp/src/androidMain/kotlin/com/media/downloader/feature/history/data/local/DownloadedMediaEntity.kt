@@ -12,5 +12,6 @@ data class DownloadedMediaEntity(
     val mimeType: String,
     val formatType: String,
     val durationMs: Long,
+    val lastPositionMs: Long = 0L,
     val savedAtEpochMillis: Long,
 )

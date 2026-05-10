@@ -25,10 +25,15 @@ class RoomDownloadedMediaRepository(
                         mimeType = entity.mimeType,
                         formatType = DownloadFormatType.valueOf(entity.formatType),
                         durationMs = entity.durationMs,
+                        lastPositionMs = entity.lastPositionMs,
                         savedAtEpochMillis = entity.savedAtEpochMillis,
                     )
                 }
             }
+    }
+
+    override suspend fun updateLastPosition(filePath: String, positionMs: Long) {
+        database.downloadedMediaDao().updateLastPosition(filePath, positionMs)
     }
 
     override suspend fun refreshDownloadedMedia() {

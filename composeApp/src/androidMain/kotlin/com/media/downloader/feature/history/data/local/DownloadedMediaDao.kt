@@ -21,4 +21,7 @@ interface DownloadedMediaDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(items: List<DownloadedMediaEntity>)
+
+    @Query("UPDATE downloaded_media SET lastPositionMs = :positionMs WHERE filePath = :filePath")
+    suspend fun updateLastPosition(filePath: String, positionMs: Long)
 }

@@ -7,4 +7,6 @@ interface DownloadedMediaRepository {
     fun observeDownloadedMedia(): Flow<List<DownloadedMediaItem>>
 
     suspend fun refreshDownloadedMedia()
+
+    suspend fun updateLastPosition(filePath: String, positionMs: Long)
 }

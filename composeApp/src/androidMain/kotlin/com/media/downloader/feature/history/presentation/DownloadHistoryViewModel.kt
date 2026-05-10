@@ -1,5 +1,6 @@
 package com.media.downloader.feature.history.presentation
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.media.downloader.feature.history.domain.repository.DownloadedMediaRepository
@@ -35,6 +36,7 @@ class DownloadHistoryViewModel(
     val playbackState = playbackController.playbackState
 
     fun onAction(action: DownloadHistoryAction) {
+        Log.d("DownloadHistoryViewModel", "onAction: $action")
         when (action) {
             DownloadHistoryAction.RefreshRequested -> refresh()
             DownloadHistoryAction.StopClicked -> playbackController.stop()

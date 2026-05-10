@@ -277,17 +277,23 @@ private fun MediaPreview(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(16f / 9f),
+                .aspectRatio(16f / 9f)
+                .background(Color.Black, RoundedCornerShape(22.dp)),
         ) {
             AndroidView(
                 factory = { context ->
                     PlayerView(context).apply {
-                        useController = true
+                        useController = false // We use our own OverlayActionChip
                         player = playbackController.player
                     }
                 },
                 update = { playerView ->
-                    playerView.player = playbackController.player
+                    if (playerView.player != playbackController.player) {
+                        playerView.player = playbackController.player
+                    }
+                },
+                onRelease = { playerView ->
+                    playerView.player = null
                 },
                 modifier = Modifier.fillMaxSize(),
             )

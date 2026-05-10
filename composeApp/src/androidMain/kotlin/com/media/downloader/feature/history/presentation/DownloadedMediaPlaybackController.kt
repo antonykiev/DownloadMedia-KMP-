@@ -5,7 +5,10 @@ import android.net.Uri
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import com.media.downloader.feature.history.domain.model.DownloadedMediaItem
+import com.media.downloader.feature.history.domain.repository.DownloadedMediaRepository
 import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import com.media.downloader.app.di.AppScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -25,8 +28,10 @@ data class PlaybackUiState(
 )
 
 @Inject
+@SingleIn(AppScope::class)
 class DownloadedMediaPlaybackController(
     application: Application,
+    private val repository: DownloadedMediaRepository,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -40,13 +45,20 @@ class DownloadedMediaPlaybackController(
             while (true) {
                 val currentPath = _playbackState.value.currentFilePath
                 if (currentPath != null) {
+                    val position = player.currentPosition.coerceAtLeast(0L)
+                    val duration = player.duration.takeIf { it > 0L } ?: _playbackState.value.durationMs
+                    
                     _playbackState.value = _playbackState.value.copy(
                         isPlaying = player.isPlaying,
-                        currentPositionMs = player.currentPosition.coerceAtLeast(0L),
-                        durationMs = player.duration.takeIf { it > 0L } ?: _playbackState.value.durationMs,
+                        currentPositionMs = position,
+                        durationMs = duration,
                     )
+
+                    if (player.isPlaying) {
+                        repository.updateLastPosition(currentPath, position)
+                    }
                 }
-                delay(300)
+                delay(1000)
             }
         }
     }
@@ -63,17 +75,25 @@ class DownloadedMediaPlaybackController(
             return
         }
 
+        player.stop()
+        player.clearMediaItems()
+
         val mediaItem = MediaItem.Builder()
             .setUri(Uri.fromFile(File(item.filePath)))
             .setMimeType(item.mimeType)
             .build()
+        
         player.setMediaItem(mediaItem)
         player.prepare()
+        if (item.lastPositionMs > 0 && item.lastPositionMs < item.durationMs) {
+            player.seekTo(item.lastPositionMs)
+        }
         player.play()
+        
         _playbackState.value = PlaybackUiState(
             currentFilePath = item.filePath,
             isPlaying = true,
-            currentPositionMs = 0L,
+            currentPositionMs = player.currentPosition,
             durationMs = item.durationMs,
         )
     }
