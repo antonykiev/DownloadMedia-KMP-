@@ -31,7 +31,7 @@ class RoomRecentUrlRepository(
         dao.insert(
             RecentUrlEntity(
                 normalizedUrl = normalizedUrl,
-                savedAtEpochMillis = System.currentTimeMillis(),
+                savedAtEpochMillis = kotlinx.datetime.Clock.System.now().toEpochMilliseconds(),
             ),
         )
         dao.trimToLatest(keepCount = 8)

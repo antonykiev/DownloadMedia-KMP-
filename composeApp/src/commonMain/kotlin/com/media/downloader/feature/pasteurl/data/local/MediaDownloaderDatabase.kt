@@ -6,9 +6,11 @@ import com.media.downloader.feature.history.data.local.DownloadedMediaDao
 import com.media.downloader.feature.history.data.local.DownloadedMediaEntity
 
 @Database(
-    entities = [RecentUrlEntity::class, DownloadedMediaEntity::class],
-    version = 3,
-    exportSchema = true,
+    entities = [
+        RecentUrlEntity::class,
+        DownloadedMediaEntity::class
+    ],
+    version = 3
 )
 abstract class MediaDownloaderDatabase : RoomDatabase() {
     abstract fun recentUrlDao(): RecentUrlDao

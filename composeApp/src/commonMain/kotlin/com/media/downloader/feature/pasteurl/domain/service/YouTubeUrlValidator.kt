@@ -2,7 +2,6 @@ package com.media.downloader.feature.pasteurl.domain.service
 
 import com.media.downloader.feature.pasteurl.domain.model.UrlValidationResult
 import dev.zacsweers.metro.Inject
-import java.net.URI
 
 @Inject
 class YouTubeUrlValidator {
@@ -17,16 +16,22 @@ class YouTubeUrlValidator {
         }
 
         val normalizedInput = if (candidate.contains("://")) candidate else "https://$candidate"
-        val uri = runCatching { URI(normalizedInput) }.getOrNull()
-            ?: return UrlValidationResult.Invalid("That does not look like a valid URL.")
-
-        val scheme = uri.scheme?.lowercase()
+        
+        // Basic parsing logic to avoid java.net.URI
+        val scheme = normalizedInput.substringBefore("://").lowercase()
         if (scheme !in setOf("http", "https")) {
             return UrlValidationResult.Invalid("Only http and https links are supported.")
         }
 
-        val host = uri.host?.lowercase()?.removePrefix("www.")
-            ?: return UrlValidationResult.Invalid("The URL is missing a valid host.")
+        val afterScheme = normalizedInput.substringAfter("://")
+        val hostAndPath = afterScheme.substringBefore("?")
+        val host = hostAndPath.substringBefore("/").lowercase().removePrefix("www.")
+        val path = if (hostAndPath.contains("/")) "/${hostAndPath.substringAfter("/")}" else ""
+        val query = if (afterScheme.contains("?")) afterScheme.substringAfter("?") else null
+
+        if (host.isEmpty()) {
+            return UrlValidationResult.Invalid("The URL is missing a valid host.")
+        }
 
         val isSupportedHost = host in setOf(
             "youtube.com",
@@ -38,7 +43,7 @@ class YouTubeUrlValidator {
             return UrlValidationResult.Invalid("Use a YouTube or youtu.be link here.")
         }
 
-        val videoId = extractVideoId(uri, host)
+        val videoId = extractVideoId(host, path, query)
             ?: return UrlValidationResult.Invalid("The URL is missing a valid YouTube video id.")
 
         val normalizedUrl = canonicalWatchUrl(videoId)
@@ -49,18 +54,18 @@ class YouTubeUrlValidator {
         )
     }
 
-    private fun extractVideoId(uri: URI, host: String): String? {
+    private fun extractVideoId(host: String, path: String, query: String?): String? {
         return when (host) {
-            "youtu.be" -> uri.path
-                ?.trim('/')
-                ?.substringBefore('/')
-                ?.takeIf(::looksLikeVideoId)
+            "youtu.be" -> path
+                .trim('/')
+                .substringBefore('/')
+                .takeIf(::looksLikeVideoId)
 
             else -> {
-                val queryVideoId = queryParameter(uri.rawQuery, "v")
-                val shortsVideoId = uri.path
-                    ?.substringAfter("/shorts/", missingDelimiterValue = "")
-                    ?.substringBefore('/')
+                val queryVideoId = queryParameter(query, "v")
+                val shortsVideoId = path
+                    .substringAfter("/shorts/", missingDelimiterValue = "")
+                    .substringBefore('/')
                 listOf(queryVideoId, shortsVideoId)
                     .firstOrNull(::looksLikeVideoId)
             }

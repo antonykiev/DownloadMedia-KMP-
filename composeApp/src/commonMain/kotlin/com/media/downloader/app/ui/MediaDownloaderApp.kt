@@ -57,7 +57,7 @@ private enum class AppDestination {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MediaDownloaderAndroidApp(
+fun MediaDownloaderApp(
     pasteUrlViewModel: PasteUrlViewModel,
     downloadHistoryViewModel: DownloadHistoryViewModel,
     playbackController: DownloadedMediaPlaybackController,

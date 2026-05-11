@@ -10,7 +10,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.media.downloader.app.di.AndroidAppGraph
-import com.media.downloader.app.ui.MediaDownloaderAndroidApp
+import com.media.downloader.app.ui.MediaDownloaderApp
 import com.media.downloader.feature.history.presentation.DownloadHistoryViewModel
 import com.media.downloader.feature.pasteurl.presentation.PasteUrlViewModel
 import dev.zacsweers.metro.createGraphFactory
@@ -37,7 +37,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            MediaDownloaderAndroidApp(
+            MediaDownloaderApp(
                 pasteUrlViewModel = pasteUrlViewModel,
                 downloadHistoryViewModel = downloadHistoryViewModel,
                 playbackController = appGraph.downloadedMediaPlaybackController,

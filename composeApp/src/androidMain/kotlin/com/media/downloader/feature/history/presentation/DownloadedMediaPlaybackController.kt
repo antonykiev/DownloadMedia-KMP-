@@ -1,7 +1,9 @@
 package com.media.downloader.feature.history.presentation
 
 import android.app.Application
+import android.content.Intent
 import android.net.Uri
+import androidx.core.content.FileProvider
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import com.media.downloader.feature.history.domain.model.DownloadedMediaItem
@@ -20,17 +22,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.io.File
 
-data class PlaybackUiState(
-    val currentFilePath: String? = null,
-    val isPlaying: Boolean = false,
-    val currentPositionMs: Long = 0L,
-    val durationMs: Long = 0L,
-)
 
 @Inject
 @SingleIn(AppScope::class)
-class DownloadedMediaPlaybackController(
-    application: Application,
+actual class DownloadedMediaPlaybackController(
+    private val application: Application,
     private val repository: DownloadedMediaRepository,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -38,7 +34,7 @@ class DownloadedMediaPlaybackController(
     val player: ExoPlayer = ExoPlayer.Builder(application).build()
 
     private val _playbackState = MutableStateFlow(PlaybackUiState())
-    val playbackState: StateFlow<PlaybackUiState> = _playbackState.asStateFlow()
+    actual val playbackState: StateFlow<PlaybackUiState> = _playbackState.asStateFlow()
 
     init {
         scope.launch {
@@ -63,7 +59,7 @@ class DownloadedMediaPlaybackController(
         }
     }
 
-    fun playOrToggle(item: DownloadedMediaItem) {
+    actual fun playOrToggle(item: DownloadedMediaItem) {
         val currentState = _playbackState.value
         if (currentState.currentFilePath == item.filePath) {
             if (player.isPlaying) {
@@ -98,14 +94,32 @@ class DownloadedMediaPlaybackController(
         )
     }
 
-    fun stop() {
+    actual fun stop() {
         player.stop()
         player.clearMediaItems()
         _playbackState.value = PlaybackUiState()
     }
 
-    fun release() {
+    actual fun release() {
         scope.cancel()
         player.release()
+    }
+
+    actual fun share(item: DownloadedMediaItem) {
+        val file = File(item.filePath)
+        val uri = FileProvider.getUriForFile(
+            application,
+            "${application.packageName}.fileprovider",
+            file,
+        )
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = item.mimeType
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        val chooserIntent = Intent.createChooser(shareIntent, "Share file").apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        application.startActivity(chooserIntent)
     }
 }

@@ -12,12 +12,7 @@ import com.media.downloader.feature.pasteurl.domain.repository.RecentUrlReposito
 import com.media.downloader.feature.pasteurl.presentation.PasteUrlViewModel
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
-import dev.zacsweers.metro.Scope
 import dev.zacsweers.metro.SingleIn
-
-@Scope
-@Target(AnnotationTarget.CLASS, AnnotationTarget.FUNCTION)
-annotation class AppScope
 
 @DependencyGraph(AppScope::class)
 interface AndroidAppGraph {

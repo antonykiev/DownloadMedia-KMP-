@@ -9,10 +9,10 @@ import java.io.File
 import java.util.Locale
 
 @Inject
-class DownloadedMediaScanner(
+actual class DownloadedMediaScanner(
     private val application: Application,
 ) {
-    fun scan(): List<DownloadedMediaEntity> {
+    actual suspend fun scan(): List<DownloadedMediaEntity> {
         val downloadsDir = application.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
             ?: File(application.filesDir, "downloads")
         if (!downloadsDir.exists()) {

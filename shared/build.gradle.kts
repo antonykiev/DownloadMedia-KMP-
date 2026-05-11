@@ -18,15 +18,6 @@ kotlin {
     
     jvm()
     
-    js {
-        browser()
-    }
-    
-    @OptIn(ExperimentalWasmDsl::class)
-    wasmJs {
-        browser()
-    }
-    
     sourceSets {
         commonMain.dependencies {
             // put your Multiplatform dependencies here

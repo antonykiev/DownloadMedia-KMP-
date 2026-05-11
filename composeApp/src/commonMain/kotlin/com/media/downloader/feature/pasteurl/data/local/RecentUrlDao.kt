@@ -8,30 +8,15 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface RecentUrlDao {
-    @Query(
-        """
-        SELECT * FROM recent_urls
-        ORDER BY savedAtEpochMillis DESC
-        LIMIT :limit
-        """,
-    )
+    @Query("SELECT * FROM recent_urls ORDER BY savedAtEpochMillis DESC LIMIT :limit")
     fun observeRecentUrls(limit: Int): Flow<List<RecentUrlEntity>>
 
     @Query("DELETE FROM recent_urls WHERE normalizedUrl = :normalizedUrl")
     suspend fun deleteByNormalizedUrl(normalizedUrl: String)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(url: RecentUrlEntity)
+    suspend fun insert(entity: RecentUrlEntity)
 
-    @Query(
-        """
-        DELETE FROM recent_urls
-        WHERE id NOT IN (
-            SELECT id FROM recent_urls
-            ORDER BY savedAtEpochMillis DESC
-            LIMIT :keepCount
-        )
-        """,
-    )
+    @Query("DELETE FROM recent_urls WHERE id NOT IN (SELECT id FROM recent_urls ORDER BY savedAtEpochMillis DESC LIMIT :keepCount)")
     suspend fun trimToLatest(keepCount: Int)
 }

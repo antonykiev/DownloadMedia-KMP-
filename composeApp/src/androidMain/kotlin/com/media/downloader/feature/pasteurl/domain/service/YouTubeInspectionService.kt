@@ -24,10 +24,10 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.roundToInt
 
 @Inject
-class YouTubeInspectionService(
+actual class YouTubeInspectionService(
     private val downloader: AndroidNewPipeDownloader,
 ) {
-    suspend fun inspect(
+    actual suspend fun inspect(
         normalizedUrl: String,
         videoId: String,
     ): DownloadInspection = withContext(Dispatchers.IO) {
@@ -59,24 +59,25 @@ class YouTubeInspectionService(
         )
     }
 
-    suspend fun savePreparedDownload(
+    actual suspend fun savePreparedDownload(
         preview: VideoPreview,
         format: DownloadableFormat,
-        outputDir: File,
+        outputDir: String,
         sourceUrl: String,
         onProgress: suspend (progress: Float, label: String) -> Unit,
     ): SavedDownloadArtifact = withContext(Dispatchers.IO) {
-        outputDir.mkdirs()
+        val outputDirFile = File(outputDir)
+        outputDirFile.mkdirs()
         ensureExtractorInitialized()
 
         val baseName = sanitizeFileName(
             "${preview.title}-${format.type.name.lowercase(Locale.US)}-${format.qualityLabel}",
         )
-        val mediaFile = uniqueFile(outputDir, "$baseName.${format.fileExtension}")
+        val mediaFile = uniqueFile(outputDirFile, "$baseName.${format.fileExtension}")
         val tempFile = File(mediaFile.absolutePath + ".part")
         val thumbnailFile = downloadThumbnailIfPossible(
             thumbnailUrl = preview.thumbnailUrl,
-            outputDir = outputDir,
+            outputDir = outputDirFile,
             baseName = mediaFile.nameWithoutExtension,
         )
 

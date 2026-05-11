@@ -1,9 +1,5 @@
 package com.media.downloader.feature.history.presentation
 
-import android.content.Intent
-import android.graphics.BitmapFactory
-import android.media.MediaMetadataRetriever
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,14 +7,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,25 +24,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.content.FileProvider
-import androidx.media3.ui.PlayerView
 import com.media.downloader.feature.history.domain.model.DownloadedMediaItem
 import com.media.downloader.feature.pasteurl.domain.model.DownloadFormatType
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import java.io.File
 
 @Composable
 fun DownloadHistoryRoute(
@@ -174,7 +156,6 @@ private fun DownloadedMediaCard(
     onPlayClick: () -> Unit,
     onStopClick: () -> Unit,
 ) {
-    val context = LocalContext.current
     val isCurrentItem = playbackState.currentFilePath == item.filePath
     val isVideoPlaying = isCurrentItem && item.isVideo
     val isAudioPlaying = isCurrentItem && item.isAudio
@@ -227,17 +208,14 @@ private fun DownloadedMediaCard(
                         color = MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                        text = File(item.filePath).name,
+                        text = item.filePath.substringAfterLast('/'),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 OutlinedButton(
                     onClick = {
-                        shareDownloadedFile(
-                            context = context,
-                            item = item,
-                        )
+                        playbackController.share(item)
                     },
                     modifier = Modifier.align(Alignment.End),
                     shape = RoundedCornerShape(16.dp),
@@ -263,7 +241,7 @@ private fun DownloadedMediaCard(
 }
 
 @Composable
-private fun MediaPreview(
+expect fun MediaPreview(
     item: DownloadedMediaItem,
     isVideoPlaying: Boolean,
     playbackController: DownloadedMediaPlaybackController,
@@ -272,99 +250,10 @@ private fun MediaPreview(
     showStop: Boolean,
     onPlayClick: () -> Unit,
     onStopClick: () -> Unit,
-) {
-    if (isVideoPlaying) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(16f / 9f)
-                .background(Color.Black, RoundedCornerShape(22.dp)),
-        ) {
-            AndroidView(
-                factory = { context ->
-                    PlayerView(context).apply {
-                        useController = false // We use our own OverlayActionChip
-                        player = playbackController.player
-                    }
-                },
-                update = { playerView ->
-                    if (playerView.player != playbackController.player) {
-                        playerView.player = playbackController.player
-                    }
-                },
-                onRelease = { playerView ->
-                    playerView.player = null
-                },
-                modifier = Modifier.fillMaxSize(),
-            )
-            PlaybackActionBar(
-                isCurrentItem = isCurrentItem,
-                isPlaying = isPlaying,
-                showStop = showStop,
-                onPlayClick = onPlayClick,
-                onStopClick = onStopClick,
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(12.dp),
-            )
-        }
-        return
-    }
-
-    val previewBitmap by produceState<ImageBitmap?>(initialValue = null, key1 = item.filePath) {
-        value = withContext(Dispatchers.IO) {
-            loadPreviewBitmap(
-                mediaFilePath = item.filePath,
-                previewImagePath = item.previewImagePath,
-                isVideo = item.isVideo,
-            )
-        }
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .aspectRatio(16f / 9f),
-    ) {
-        Surface(
-            modifier = Modifier.fillMaxSize(),
-            shape = RoundedCornerShape(22.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant,
-        ) {
-            if (previewBitmap != null) {
-                Image(
-                    bitmap = previewBitmap!!,
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            } else {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = if (item.isAudio) "Audio Preview" else "Video Preview",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-        PlaybackActionBar(
-            isCurrentItem = isCurrentItem,
-            isPlaying = isPlaying,
-            showStop = showStop,
-            onPlayClick = onPlayClick,
-            onStopClick = onStopClick,
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(12.dp),
-        )
-    }
-}
+)
 
 @Composable
-private fun PlaybackActionBar(
+internal fun PlaybackActionBar(
     isCurrentItem: Boolean,
     isPlaying: Boolean,
     showStop: Boolean,
@@ -391,7 +280,7 @@ private fun PlaybackActionBar(
 }
 
 @Composable
-private fun OverlayActionChip(
+internal fun OverlayActionChip(
     label: String,
     onClick: () -> Unit,
     enabled: Boolean = true,
@@ -421,52 +310,6 @@ private fun OverlayActionChip(
     }
 }
 
-private fun shareDownloadedFile(
-    context: android.content.Context,
-    item: DownloadedMediaItem,
-) {
-    val file = File(item.filePath)
-    val uri = FileProvider.getUriForFile(
-        context,
-        "${context.packageName}.fileprovider",
-        file,
-    )
-    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-        type = item.mimeType
-        putExtra(Intent.EXTRA_STREAM, uri)
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    }
-    context.startActivity(Intent.createChooser(shareIntent, "Share file"))
-}
-
-private fun loadPreviewBitmap(
-    mediaFilePath: String,
-    previewImagePath: String?,
-    isVideo: Boolean,
-): ImageBitmap? {
-    previewImagePath
-        ?.let(::File)
-        ?.takeIf { it.exists() && it.isFile }
-        ?.let { file ->
-            BitmapFactory.decodeFile(file.absolutePath)?.let { bitmap ->
-                return bitmap.asImageBitmap()
-            }
-        }
-
-    val retriever = MediaMetadataRetriever()
-    return runCatching {
-        retriever.setDataSource(mediaFilePath)
-        val bytes = if (isVideo) null else retriever.embeddedPicture
-        val bitmap = when {
-            bytes != null -> BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-            else -> retriever.getFrameAtTime(0)
-        }
-        bitmap?.asImageBitmap()
-    }.getOrNull().also {
-        runCatching { retriever.release() }
-    }
-}
-
 private fun Long.toDurationLabel(): String {
     if (this <= 0L) return "0:00"
     val totalSeconds = this / 1000
@@ -474,8 +317,13 @@ private fun Long.toDurationLabel(): String {
     val minutes = (totalSeconds % 3600) / 60
     val seconds = totalSeconds % 60
     return if (hours > 0) {
-        "%d:%02d:%02d".format(hours, minutes, seconds)
+        val h = hours.toString()
+        val m = minutes.toString().padStart(2, '0')
+        val s = seconds.toString().padStart(2, '0')
+        "$h:$m:$s"
     } else {
-        "%d:%02d".format(minutes, seconds)
+        val m = minutes.toString()
+        val s = seconds.toString().padStart(2, '0')
+        "$m:$s"
     }
 }

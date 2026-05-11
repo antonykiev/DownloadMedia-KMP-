@@ -10,11 +10,11 @@ import dev.zacsweers.metro.Inject
 import java.io.File
 
 @Inject
-class SavePreparedDownloadUseCase(
+actual class SavePreparedDownloadUseCase(
     private val application: Application,
     private val inspectionService: YouTubeInspectionService,
 ) {
-    suspend operator fun invoke(
+    actual suspend operator fun invoke(
         preview: VideoPreview,
         format: DownloadableFormat,
         sourceUrl: String,
@@ -25,7 +25,7 @@ class SavePreparedDownloadUseCase(
         return inspectionService.savePreparedDownload(
             preview = preview,
             format = format,
-            outputDir = outputDir,
+            outputDir = outputDir.absolutePath,
             sourceUrl = sourceUrl,
             onProgress = onProgress,
         )

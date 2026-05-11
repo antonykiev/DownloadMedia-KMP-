@@ -1,6 +1,5 @@
 package com.media.downloader.feature.pasteurl.presentation
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.media.downloader.feature.pasteurl.domain.model.UrlValidationResult
@@ -162,7 +161,7 @@ class PasteUrlViewModel(
                             }
                         }
                         .onFailure {
-                            Log.e("PasteUrlViewModel", "Failed to inspect URL ${it.message}")
+                            println("PasteUrlViewModel: Failed to inspect URL ${it.message}")
                             draft.update {
                                 it.copy(
                                     isInspecting = false,
@@ -179,9 +178,6 @@ class PasteUrlViewModel(
         val currentDraft = draft.value
         val inspection = currentDraft.inspection ?: return
         val selectedFormat = inspection.formats.firstOrNull { it.id == currentDraft.selectedFormatId } ?: return
-
-        Log.d("PasteUrlViewModel", "currentDraft: $currentDraft")
-        Log.d("PasteUrlViewModel", "selectedFormat: $selectedFormat")
 
         viewModelScope.launch {
             draft.update {
